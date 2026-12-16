@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="593" height="1132" viewBox="0 0 593 1132" role="img" aria-labelledby="title description">
+  <title id="title">Distilling documents into idea blocks for RAG · Architecture and data flow</title>
+  <desc id="description">document v1 → parser / splitter. document v2 → parser / splitter. parser / splitter → INGEST: 2-3 sentence idea blocks + question + source/version metadata. INGEST: 2-3 sentence idea blocks + question + source/version metadata → DISTILL: cluster near-duplicates, keep highest-version canonical. DISTILL: cluster near-duplicates, keep highest-version canonical → block index. user query → similarity retrieval. block index → similarity retrieval. similarity retrieval → LLM context (current version only, fewer tokens). parser / splitter → chunk index (naive baseline: fixed-size chunks). chunk index → similarity retrieval (mixes v1 + v2, more tokens).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-file" class="glyph"><path d="M4 10h16l5 6h19v25H4ZM4 22h40M12 31h13"/></g>
+    <g id="i-filter" class="glyph"><path d="M4 7h40L29 25v13l-10 5V25ZM12 16h24"/></g>
+    <g id="i-graph" class="glyph"><path d="m12 13 13 11-14 12m14-12 11-15M25 24l12 11"/><circle cx="10" cy="11" r="6"/><circle cx="25" cy="24" r="6"/><circle cx="38" cy="8" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="37" r="6"/></g>
+    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
+    <g id="i-search" class="glyph"><circle cx="20" cy="20" r="15"/><path d="M31 31l13 13M13 21l4 4 10-11"/></g>
+  </defs>
+  <rect x="1" y="1" width="591" height="1130" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M163.82,68.31 C174.6,79.59 186.81,92.36 198.24,104.33" class="edge-bg"/><path d="M163.82,68.31 C174.6,79.59 186.81,92.36 198.24,104.33" class="edge"/><polygon class="arrow" points="200.81,101.79 205.32,111.73 195.59,106.77"/></g>
+    <g class="gray"><path d="M316.18,68.31 C305.4,79.59 293.2,92.36 281.76,104.33" class="edge-bg"/><path d="M316.18,68.31 C305.4,79.59 293.2,92.36 281.76,104.33" class="edge"/><polygon class="arrow" points="284.41,106.77 274.69,111.73 279.2,101.79"/></g>
+    <g class="gray"><path d="M224.27,183.16 C212.42,208.12 195.71,243.31 180.78,274.77" class="edge-bg"/><path d="M224.27,183.16 C212.42,208.12 195.71,243.31 180.78,274.77" class="edge"/><polygon class="arrow" points="184.08,276.21 176.41,283.97 177.57,273.12"/></g>
+    <g class="gray"><path d="M147.29,410.27 C147.94,440.59 148.73,477.61 149.41,509.67" class="edge-bg"/><path d="M147.29,410.27 C147.94,440.59 148.73,477.61 149.41,509.67" class="edge"/><polygon class="arrow" points="153.01,509.24 149.63,519.61 145.8,509.39"/></g>
+    <g class="gray"><path d="M162.91,646.49 C168.63,675.51 175.38,709.75 180.71,736.81" class="edge-bg"/><path d="M162.91,646.49 C168.63,675.51 175.38,709.75 180.71,736.81" class="edge"/><polygon class="arrow" points="184.21,735.97 182.67,746.77 177.14,737.36"/></g>
+    <g class="gray"><path d="M420.17,819.3 C407.44,830.8 393,843.86 379.53,856.03" class="edge-bg"/><path d="M420.17,819.3 C407.44,830.8 393,843.86 379.53,856.03" class="edge"/><polygon class="arrow" points="381.98,858.69 371.92,862.92 377.14,853.34"/></g>
+    <g class="gray"><path d="M231.84,819.3 C246.58,831.03 263.36,844.38 278.91,856.76" class="edge-bg"/><path d="M231.84,819.3 C246.58,831.03 263.36,844.38 278.91,856.76" class="edge"/><polygon class="arrow" points="281.08,853.87 286.89,863.11 276.59,859.51"/></g>
+    <g class="gray"><path d="M332,934.43 C332,944.36 332,955.58 332,966.75" class="edge-bg"/><path d="M332,934.43 C332,944.36 332,955.58 332,966.75" class="edge"/><polygon class="arrow" points="335.61,966.52 332,976.82 328.4,966.52"/></g>
+    <g class="violet"><path d="M259.52,183.46 C274.56,210.71 294.63,250.67 306,288.02 319.11,331.08 325.7,382.08 328.96,418.42" class="edge-bg"/><path d="M259.52,183.46 C274.56,210.71 294.63,250.67 306,288.02 319.11,331.08 325.7,382.08 328.96,418.42" class="edge dash"/><polygon class="arrow" points="332.55,418.07 329.8,428.63 325.36,418.66"/></g>
+    <g class="violet"><path d="M332,501.47 C332,577.55 332,763.7 332,851.59" class="edge-bg"/><path d="M332,501.47 C332,577.55 332,763.7 332,851.59" class="edge dash"/><polygon class="arrow" points="335.61,851.33 332,861.63 328.4,851.33"/></g>
+    <g class="ink"><rect class="node" x="38.5" y="0" width="187" height="68" rx="14"/><circle class="well" cx="69.5" cy="34" r="20"/><use xlink:href="#i-file" transform="translate(56.3,20.8) scale(.55)"/><text x="153" y="40" class="main">document v1</text></g>
+    <g class="blue"><rect class="node" x="135" y="115.02" width="210" height="68" rx="14"/><circle class="well" cx="166" cy="149.02" r="20"/><use xlink:href="#i-filter" transform="translate(152.8,135.82) scale(.55)"/><text x="261" y="155.02" class="main">parser / splitter</text></g>
+    <g class="ink"><rect class="node" x="252.5" y="0" width="191" height="68" rx="14"/><circle class="well" cx="283.5" cy="34" r="20"/><use xlink:href="#i-file" transform="translate(270.3,20.8) scale(.55)"/><text x="369" y="40" class="main">document v2</text></g>
+    <g class="green"><rect class="node" x="0" y="288.01" width="292" height="122" rx="14"/><circle class="well" cx="31" cy="349.01" r="20"/><use xlink:href="#i-grid" transform="translate(17.8,335.81) scale(.55)"/><text x="167" y="320.51" class="main">INGEST:</text><text x="167" y="343.51" class="sub">2-3 sentence idea blocks</text><text x="167" y="366.51" class="sub">+ question +</text><text x="167" y="389.51" class="sub">source/version metadata</text></g>
+    <g class="blue"><rect class="node" x="12" y="524.01" width="278" height="122" rx="14"/><circle class="well" cx="43" cy="585.01" r="20"/><use xlink:href="#i-graph" transform="translate(29.8,571.81) scale(.55)"/><text x="172" y="556.51" class="main">DISTILL:</text><text x="172" y="579.51" class="sub">cluster near-duplicates,</text><text x="172" y="602.51" class="sub">keep highest-version</text><text x="172" y="625.51" class="sub">canonical</text></g>
+    <g class="green"><rect class="node" x="102" y="751" width="176" height="68" rx="14"/><circle class="well" cx="133" cy="785" r="20"/><use xlink:href="#i-db" transform="translate(119.8,771.8) scale(.55)"/><text x="211" y="791" class="main">block index</text></g>
+    <g class="ink"><rect class="node" x="373" y="751" width="168" height="68" rx="14"/><circle class="well" cx="404" cy="785" r="20"/><use xlink:href="#i-search" transform="translate(390.8,771.8) scale(.55)"/><text x="478" y="791" class="main">user query</text></g>
+    <g class="blue"><rect class="node" x="216" y="866" width="232" height="68" rx="14"/><circle class="well" cx="247" cy="900" r="20"/><use xlink:href="#i-search" transform="translate(233.8,886.8) scale(.55)"/><text x="353" y="906" class="main">similarity retrieval</text></g>
+    <g class="ink"><rect class="node" x="201.5" y="981" width="261" height="99" rx="14"/><circle class="well" cx="232.5" cy="1030.5" r="20"/><use xlink:href="#i-chip" transform="translate(219.3,1017.3) scale(.55)"/><text x="353" y="1013.5" class="main">LLM context</text><text x="353" y="1036.5" class="sub">(current version only,</text><text x="353" y="1059.5" class="sub">fewer tokens)</text></g>
+    <g class="green"><rect class="node" x="241.5" y="433.01" width="181" height="68" rx="14"/><circle class="well" cx="272.5" cy="467.01" r="20"/><use xlink:href="#i-db" transform="translate(259.3,453.81) scale(.55)"/><text x="353" y="473.01" class="main">chunk index</text></g>
+    <g class="violet"><rect class="pill" x="301.21" y="210.02" width="154" height="51" rx="10"/><text x="378.21" y="230.62" class="badge">naive baseline:</text><text x="378.21" y="251.62" class="badge">fixed-size chunks</text></g>
+    <g class="violet"><rect class="pill" x="336" y="673.01" width="176" height="51" rx="10"/><text x="424" y="693.61" class="badge">mixes v1 + v2, more</text><text x="424" y="714.61" class="badge">tokens</text></g>
+  </g>
+</svg>

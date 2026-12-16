@@ -1,4 +1,4 @@
-# ideablock-distill-rag
+# Distilling documents into idea blocks for RAG
 
 A minimal, offline implementation of the **ingest + distill** data layer
 for RAG: convert documents into small structured knowledge units ("idea
@@ -39,25 +39,13 @@ both stages, but the pipeline shape is the same.
 | --- | --- |
 | `pipeline.py` | The library: `ingest` (blocks + metadata), `attach_questions` (contextual Q pairing), `distill` (union-find merge of near-duplicates, version-aware canonical choice), `TfidfIndex` (tiny retrieval index). |
 | `demo.py` | Side-by-side comparison: naive fixed-size chunks vs distilled idea blocks over two policy versions; reports index size, tokens/query, stale-content flags. |
-| `samples/policy_v1.txt` | Outdated policy version (max $500, 5-day approval). |
-| `samples/policy_v2.txt` | Approved revision (max $750, 3-day approval, new international section). |
+| `samples/policy_v1.txt` | Outdated policy version (maximum `$500`, 5-day approval). |
+| `samples/policy_v2.txt` | Approved revision (maximum `$750`, 3-day approval, new international section). |
 | `requirements.txt` | numpy, scikit-learn. |
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    D1[document v1] --> PARSE[parser / splitter]
-    D2[document v2] --> PARSE
-    PARSE --> ING["INGEST:<br/>2-3 sentence idea blocks<br/>+ question + source/version metadata"]
-    ING --> DIS["DISTILL:<br/>cluster near-duplicates,<br/>keep highest-version canonical"]
-    DIS --> IDX[("block index")]
-    Q[user query] --> RET["similarity retrieval"]
-    IDX --> RET
-    RET --> LLM["LLM context<br/>(current version only, fewer tokens)"]
-    PARSE -.->|naive baseline: fixed-size chunks| NIDX[("chunk index")]
-    NIDX -.->|"mixes v1 + v2, more tokens"| RET
-```
+![Distilling documents into idea blocks for RAG · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
